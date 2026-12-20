@@ -1,6 +1,6 @@
 .text
 .globl main
-# main: sinh ma X1 e = a + (b - 3), in hex, chay, in ket qua 35. Khong tra ve (syscall 10). Doi $a0, $a1, $t0, $v0. Dat depth = 0, write_ptr = &code.
+# main: sinh ma X1 e = a + (b - 3), in hex, chay, in ket qua 32. Khong tra ve (syscall 10). Doi $a0, $a1, $t0, $v0. Dat depth = 0, write_ptr = &code.
 main:
     sw    $zero, depth
     la    $t0, code
