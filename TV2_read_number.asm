@@ -1,5 +1,8 @@
 .text
-# read_number: cursor o chu so dau. $v0=0/E2, $v1=n. Doi $a*, $v*, $t*.
+# read_number: doc mot so nguyen tu chuoi.
+# Vao: cursor tro den chu so dau tien.
+# Ra: $v0 = 0, $v1 = gia tri doc duoc. Qua 32767 thi bao E2.
+# Doi: $t0..$t3, $v0, $v1, cursor. Khi loi doi them $a0, $a1.
 read_number:
     lw    $t0, cursor
     move  $v1, $zero
