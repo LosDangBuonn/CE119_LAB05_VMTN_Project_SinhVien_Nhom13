@@ -1,5 +1,8 @@
 .text
-# gen_var: $a0=k (0..7), $v0=0/E3. Co the doi $a*, $v*, $t*.
+# gen_var: sinh lenh lw nap bien vao TR(d).
+# Vao: $a0 = chi so bien k (0..7).
+# Ra: $v0 = 0 neu thanh cong, 3 neu het thanh ghi.
+# Doi: $a0..$a3, $v0, $t0, $t1, $t4..$t7.
 gen_var:
     sll   $a3, $a0, 2
     li    $a0, 35
