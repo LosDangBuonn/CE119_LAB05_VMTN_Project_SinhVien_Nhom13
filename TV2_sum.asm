@@ -1,5 +1,9 @@
 .text
-# sum: cursor -> factor {(+|-) factor}. $v0=0/E1..E3. Doi $a*, $v*, $t*.
+# sum: xu ly cac phep cong va tru tu trai sang phai.
+# Vao: cursor, depth va write_ptr.
+# Ra: $v0 = 0 neu thanh cong, loi xu ly qua set_error.
+# Doi: $a0..$a3, $v0, $v1, $t0..$t7, cursor, depth, write_ptr.
+# Stack 8 byte: luu $ra tai 4($sp), toan tu tai 0($sp).
 sum:
     addiu $sp, $sp, -8
     sw    $ra, 4($sp)
