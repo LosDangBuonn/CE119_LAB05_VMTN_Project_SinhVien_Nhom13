@@ -1,5 +1,8 @@
 .text
-# gen_const: $a0=n (0..32767), $v0=0/E3. Co the doi $a*, $v*, $t*.
+# gen_const: sinh lenh addi nap hang so vao TR(d).
+# Vao: $a0 = n (0..32767).
+# Ra: $v0 = 0 neu thanh cong, 3 neu het thanh ghi.
+# Doi: $a0..$a3, $v0, $t0, $t1, $t4..$t7.
 gen_const:
     move  $a3, $a0
     li    $a0, 8
