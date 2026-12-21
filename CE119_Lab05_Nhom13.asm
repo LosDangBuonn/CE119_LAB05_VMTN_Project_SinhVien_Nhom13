@@ -260,12 +260,19 @@ try_O1_fail:
     addiu $sp, $sp, 4
     jr    $ra
 
-# gen_const: $a0 = n (0..32767), sinh addi TR(d), $zero, n roi depth tang 1. Tra $v0 = 0, hoac 3 neu da het thanh ghi. Doi $a0..$a3, $t0, $t1, $v0.
+# gen_const: sinh addi TR(d), $zero, n qua load_i.
+# Vao: $a0 = n (0..32767), d = depth, write_ptr.
+# Ra: $v0 = 0, tang depth va ghi 1 lenh. Het thanh ghi: $v0 = 3, khong ghi.
+# Doi: $a0..$a3, $v0, $t0, $t1, $t4..$t7.
 gen_const:
     move  $a3, $a0
     li    $a0, 8
     move  $a1, $zero
-# load_i: phan chung cua gen_const va gen_var, $a0..$a3 la doi so cua enc_i, rt = TR(d) = 8 + d. Frame 8: 4($sp) = $ra, 0($sp) = d.
+# load_i: ma hoa va ghi lenh I cho gen_const va gen_var.
+# Vao: $a0 = opcode, $a1 = rs, $a3 = immediate, depth, write_ptr.
+# Ra: $v0 = 0, depth tang 1, write_ptr tang 4. Neu depth >= 8 thi tra 3, khong ghi.
+# Doi: $a0, $a2, $v0, $t0, $t1, $t4..$t7.
+# Stack khi con thanh ghi: 4($sp) luu $ra, 0($sp) luu depth cu.
 load_i:
     lw    $t0, depth
     sltiu $t1, $t0, 8
@@ -287,13 +294,19 @@ load_i:
 load_full:
     li    $v0, 3
     jr    $ra
-# gen_var: $a0 = k (0..7), sinh lw TR(d), 4k($a0) roi depth tang 1. Tra $v0 = 0, hoac 3 neu da het thanh ghi. Doi $a0..$a3, $t0, $t1, $v0.
+# gen_var: sinh lw TR(d), 4k($a0) qua load_i.
+# Vao: $a0 = chi so bien k (0..7), d = depth, write_ptr.
+# Ra: $v0 = 0, tang depth va ghi 1 lenh. Het thanh ghi: $v0 = 3, khong ghi.
+# Doi: $a0..$a3, $v0, $t0, $t1, $t4..$t7.
 gen_var:
     sll   $a3, $a0, 2
     li    $a0, 35
     li    $a1, 4
     j     load_i
-# peek: bo dau cach, tra $v0 = ky tu hien tai, cursor tro vao ky tu do (chua tieu thu). Doi $t0, $t1, $v0.
+# peek: bo qua cac dau cach ASCII 32.
+# Vao: cursor tro den vi tri dang doc.
+# Ra: $v0 = ma ky tu sau cac dau cach, cursor van tro vao ky tu do.
+# Doi: $t0, $t1, $v0.
 peek:
     lw    $t0, cursor
     li    $t1, 32
@@ -305,7 +318,10 @@ peek_loop:
 peek_done:
     sw    $t0, cursor
     jr    $ra
-# read_number: cursor tro chu so dau, doc het day chu so, tra $v0 = 0, $v1 = n. Neu n > 32767 thi goi set_error E2 tai chu so dau. Doi $t0..$t3, $v0, $v1.
+# read_number: doc day chu so thap phan.
+# Vao: cursor tro vao chu so dau tien.
+# Ra: $v0 = 0, $v1 = n, cursor tro sau day so. Neu n > 32767 thi bao E2 tai chu so dau.
+# Doi: $t0..$t3, $v0, $v1. Khi loi dung them $a0, $a1 va nhay den set_error.
 read_number:
     lw    $t0, cursor
     move  $v1, $zero
@@ -330,7 +346,11 @@ num_error:
     li    $a0, 2
     lw    $a1, cursor            # van o chu so dau
     j     set_error
-# factor: doc so, bien hoac (expr), de lai mot toan hang moi. Tra $v0 = 0. Loi E1, E2, E3 qua set_error. Doi $a0..$a3, $t0..$t2, $v0, $v1. Frame 8: 4($sp) = $ra.
+# factor: doc bien, hang so hoac (expr).
+# Vao: cursor, depth, write_ptr. Bieu thuc trong ngoac dung co O1.
+# Ra: $v0 = 0, them 1 toan hang, cap nhat cursor va write_ptr. Loi E1/E2/E3 qua set_error.
+# Doi ke ca ham con: $a0..$a3, $v0, $v1, $t0..$t7.
+# Stack 8 byte: 4($sp) luu $ra.
 factor:
     addiu $sp, $sp, -8
     sw    $ra, 4($sp)
@@ -383,7 +403,11 @@ factor_done:
     lw    $ra, 4($sp)
     addiu $sp, $sp, 8
     jr    $ra
-# sum: factor roi lap voi + hoac -, goi gen_op ngay sau khi co ve phai. Tra $v0 = 0. Doi $a0, $t0, $v0 va cac ham con. Frame 8: 4($sp) = $ra, 0($sp) = dau + hoac -.
+# sum: xu ly cac factor noi bang + hoac - tu trai sang phai.
+# Vao: cursor, depth, write_ptr, O1.
+# Ra: $v0 = 0, them 1 ket qua, cap nhat cursor va write_ptr. Loi qua set_error.
+# Doi ke ca ham con: $a0..$a3, $v0, $v1, $t0..$t7.
+# Stack 8 byte: 4($sp) luu $ra, 0($sp) luu dau + hoac - khi goi factor.
 sum:
     addiu $sp, $sp, -8
     sw    $ra, 4($sp)
@@ -411,7 +435,11 @@ sum_done:
     lw    $ra, 4($sp)
     addiu $sp, $sp, 8
     jr    $ra
-# expr: sum roi lap voi & (OP cua m = 0), goi gen_op sau moi ve phai. Tra $v0 = 0. Doi $a0, $t0, $v0 va cac ham con. Frame 8: 4($sp) = $ra.
+# expr: xu ly cac sum noi bang & tu trai sang phai.
+# Vao: cursor, depth, write_ptr, O1.
+# Ra: $v0 = 0, them 1 ket qua, cap nhat cursor va write_ptr. Loi qua set_error.
+# Doi ke ca ham con: $a0..$a3, $v0, $v1, $t0..$t7.
+# Stack 8 byte: 4($sp) luu $ra.
 expr:
     addiu $sp, $sp, -8
     sw    $ra, 4($sp)
