@@ -8,7 +8,11 @@ gen_const:
     li    $a0, 8
     move  $a1, $zero
 
-# Phan chung: enc_i(op, rs, rt, imm), roi emit(word).
+# load_i: phan dung chung cua gen_var va gen_const.
+# Vao: $a0 = opcode, $a1 = rs, $a3 = immediate, depth.
+# Ra: $v0 = 0 neu thanh cong, 3 neu het thanh ghi.
+# Doi: $a0, $a2, $v0, $t0, $t1, $t4..$t7.
+# Neu thanh cong thi tang depth len 1 va write_ptr len 4.
 load_i:
     lw    $t0, depth
     sltiu $t1, $t0, 8
