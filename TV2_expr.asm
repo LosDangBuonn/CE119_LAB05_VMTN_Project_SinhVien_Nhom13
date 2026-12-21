@@ -1,5 +1,9 @@
 .text
-# expr: cursor -> sum {& sum}. $v0=0/E1..E3. Doi $a*, $v*, $t*.
+# expr: xu ly phep & giua cac sum.
+# Vao: cursor, depth va write_ptr.
+# Ra: $v0 = 0 neu thanh cong, loi xu ly qua set_error.
+# Doi: $a0..$a3, $v0, $v1, $t0..$t7, cursor, depth, write_ptr.
+# Stack 8 byte: luu $ra tai 4($sp).
 expr:
     addiu $sp, $sp, -8
     sw    $ra, 4($sp)
